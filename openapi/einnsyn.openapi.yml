@@ -2095,7 +2095,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ApiKey.ApiKey'
+              $ref: '#/components/schemas/ApiKey.ApiKeyCreate'
   /enhet/{id}/arkiv:
     get:
       operationId: EnhetRoutes_listArkiv
@@ -7971,6 +7971,37 @@ components:
           type: string
           format: date-time
           description: Specifies the expiration date of the API key. If this is set, the key will not be usable after this date.
+      allOf:
+        - $ref: '#/components/schemas/Base.Base'
+      description: An API key used to authenticate requests to the eInnsyn API.
+      x-idPrefix: key
+    ApiKey.ApiKeyCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          description: A name for the API key. This can be used to identify the key, in case you have multiple keys for multiple systems.
+        enhet:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Enhet.Enhet'
+          description: An Enhet that requests using this key will be associated with.
+        bruker:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Bruker.Bruker'
+          description: A Bruker that requests using this key will be associated with.
+        expiresAt:
+          type: string
+          format: date-time
+          description: Specifies the expiration date of the API key. If this is set, the key will not be usable after this date.
+        highVolume:
+          type: boolean
+          description: Create a key with a higher rate limit. Only admins can set this, and only when the key is created.
       allOf:
         - $ref: '#/components/schemas/Base.Base'
       description: An API key used to authenticate requests to the eInnsyn API.
