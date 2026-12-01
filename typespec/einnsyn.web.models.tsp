@@ -41,6 +41,11 @@ namespace ApiKey {
     expiresAt?: utcDateTime;
 
     /**
+     * What requests using this key are allowed to do. `write` (the default) gives the access of the Enhet or Bruker the key is associated with. `public` gives the same access as a request without authentication. Can only be set when the key is created.
+     */
+    @visibility(Lifecycle.Create, Lifecycle.Read) access?: "write" | "public";
+
+    /**
      * Create a key with a higher rate limit. Only admins can set this, and only when the key is created.
      */
     @visibility(Lifecycle.Create) highVolume?: boolean;
