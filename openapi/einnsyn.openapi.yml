@@ -7971,6 +7971,12 @@ components:
           type: string
           format: date-time
           description: Specifies the expiration date of the API key. If this is set, the key will not be usable after this date.
+        access:
+          type: string
+          enum:
+            - write
+            - public
+          description: What requests using this key are allowed to do. `write` (the default) gives the access of the Enhet or Bruker the key is associated with. `public` gives the same access as a request without authentication. Can only be set when the key is created.
       allOf:
         - $ref: '#/components/schemas/Base.Base'
       description: An API key used to authenticate requests to the eInnsyn API.
@@ -7999,6 +8005,12 @@ components:
           type: string
           format: date-time
           description: Specifies the expiration date of the API key. If this is set, the key will not be usable after this date.
+        access:
+          type: string
+          enum:
+            - write
+            - public
+          description: What requests using this key are allowed to do. `write` (the default) gives the access of the Enhet or Bruker the key is associated with. `public` gives the same access as a request without authentication. Can only be set when the key is created.
         highVolume:
           type: boolean
           description: Create a key with a higher rate limit. Only admins can set this, and only when the key is created.
@@ -8219,6 +8231,8 @@ components:
           enum:
             - Bruker
             - Enhet
+            - ApiKey
+          description: What the request is authenticated as. `ApiKey` means an API key that acts as neither an Enhet nor a Bruker, like a key with `public` access. `id` is then the id of the key.
           readOnly: true
         id:
           type: string
