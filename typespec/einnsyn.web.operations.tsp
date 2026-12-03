@@ -368,8 +368,12 @@ namespace AuthInfo {
     @visibility(Lifecycle.Read)
     authType: "Ansattporten" | "ApiKey" | "Bruker";
 
-    @visibility(Lifecycle.Read) type: "Bruker" | "Enhet";
-    @visibility(Lifecycle.Read) id: eInnsynId<Bruker | Enhet>;
+    /**
+     * What the request is authenticated as. `ApiKey` means an API key that acts as neither an Enhet nor a Bruker, like a key with `public` access. `id` is then the id of the key.
+     */
+    @visibility(Lifecycle.Read) type: "Bruker" | "Enhet" | "ApiKey";
+
+    @visibility(Lifecycle.Read) id: eInnsynId<Bruker | Enhet | ApiKey>;
     @visibility(Lifecycle.Read) orgnummer?: string;
     @visibility(Lifecycle.Read) email?: string;
   }
