@@ -274,6 +274,15 @@ namespace Enhet {
 
     /** The parent unit in the organizational hierarchy. */
     parent?: ExpandableField<Enhet>;
+
+    /**
+     * Other units this unit belongs to, outside the organizational hierarchy. Used by units such as
+     * intermunicipal companies to list the municipalities that own them. A search filtered on one
+     * of the linked units also returns documents from this unit. Accepts an Enhet ID or an
+     * organization number, and each unit must already exist. Does not give the linked units any
+     * access to this unit.
+     */
+    linkedToEnhet?: ExpandableField<Enhet>[];
   }
 }
 
@@ -562,13 +571,6 @@ namespace Mappe {
     /** Property identifiers (matrikkelnummer) associated with this Mappe. */
     matrikkelnummer?: ExpandableField<Matrikkelnummer.Matrikkelnummer>[];
 
-    /**
-     * Organization numbers (9 digits) of the municipalities this Mappe concerns. Used by
-     * publishers that are not part of a municipality, such as intermunicipal companies, to show
-     * which municipalities the Mappe belongs to. The municipalities do not need to exist in eInnsyn.
-     */
-    gjelderKommune?: string[];
-
     /** The authenticated user's LagretSak for this Mappe, if they have saved it. Only set for logged-in users. */
     @visibility(Lifecycle.Read)
     lagretSak?: ExpandableField<LagretSak.LagretSak>;
@@ -760,12 +762,6 @@ namespace Registrering {
 
     /** Property identifiers (matrikkelnummer) associated with this Registrering. */
     matrikkelnummer?: ExpandableField<Matrikkelnummer.Matrikkelnummer>[];
-
-    /**
-     * Organization numbers (9 digits) of the municipalities this Registrering concerns. If not
-     * set, the value from the parent Mappe applies. See Mappe.gjelderKommune.
-     */
-    gjelderKommune?: string[];
 
     /**
      * The administrative unit that has been handed the responsibility for this resource.
