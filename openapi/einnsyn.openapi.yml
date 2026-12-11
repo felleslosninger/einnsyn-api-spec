@@ -7788,12 +7788,19 @@ components:
       name: endingBefore
       in: query
       required: false
-      description: A cursor for use in pagination. This is a list of size two, the value of the sortBy property and the unique id.
+      description: |-
+        Ends the page immediately before the cursor.
+
+        Use the two cursor values from the `previous` link. The first is the result's
+        value for the field selected by `sortBy`. The second is the result's unique ID.
+
+        You can also pass a single result ID or slug. If it does not identify a
+        result that matches the search, the API returns `400 Bad Request`.
       schema:
         type: array
         items:
           type: string
-        minItems: 2
+        minItems: 1
         maxItems: 2
       explode: false
     Search.SearchParameters.expand:
@@ -7859,12 +7866,19 @@ components:
       name: startingAfter
       in: query
       required: false
-      description: A cursor for use in pagination. This is a list of size two, the value of the sortBy property and the unique id.
+      description: |-
+        Starts the page immediately after the cursor.
+
+        Use the two cursor values from the `next` link. The first is the result's
+        value for the field selected by `sortBy`. The second is the result's unique ID.
+
+        You can also pass a single result ID or slug. If it does not identify a
+        result that matches the search, the API returns `400 Bad Request`.
       schema:
         type: array
         items:
           type: string
-        minItems: 2
+        minItems: 1
         maxItems: 2
       explode: false
     Statistics.StatisticsParameters.aggregateFrom:
@@ -11941,16 +11955,30 @@ components:
           type: array
           items:
             type: string
-          minItems: 2
+          minItems: 1
           maxItems: 2
-          description: A cursor for use in pagination. This is a list of size two, the value of the sortBy property and the unique id.
+          description: |-
+            Starts the page immediately after the cursor.
+
+            Use the two cursor values from the `next` link. The first is the result's
+            value for the field selected by `sortBy`. The second is the result's unique ID.
+
+            You can also pass a single result ID or slug. If it does not identify a
+            result that matches the search, the API returns `400 Bad Request`.
         endingBefore:
           type: array
           items:
             type: string
-          minItems: 2
+          minItems: 1
           maxItems: 2
-          description: A cursor for use in pagination. This is a list of size two, the value of the sortBy property and the unique id.
+          description: |-
+            Ends the page immediately before the cursor.
+
+            Use the two cursor values from the `previous` link. The first is the result's
+            value for the field selected by `sortBy`. The second is the result's unique ID.
+
+            You can also pass a single result ID or slug. If it does not identify a
+            result that matches the search, the API returns `400 Bad Request`.
         sortBy:
           type: string
           enum:
@@ -12191,16 +12219,30 @@ components:
           type: array
           items:
             type: string
-          minItems: 2
+          minItems: 1
           maxItems: 2
-          description: A cursor for use in pagination. This is a list of size two, the value of the sortBy property and the unique id.
+          description: |-
+            Starts the page immediately after the cursor.
+
+            Use the two cursor values from the `next` link. The first is the result's
+            value for the field selected by `sortBy`. The second is the result's unique ID.
+
+            You can also pass a single result ID or slug. If it does not identify a
+            result that matches the search, the API returns `400 Bad Request`.
         endingBefore:
           type: array
           items:
             type: string
-          minItems: 2
+          minItems: 1
           maxItems: 2
-          description: A cursor for use in pagination. This is a list of size two, the value of the sortBy property and the unique id.
+          description: |-
+            Ends the page immediately before the cursor.
+
+            Use the two cursor values from the `previous` link. The first is the result's
+            value for the field selected by `sortBy`. The second is the result's unique ID.
+
+            You can also pass a single result ID or slug. If it does not identify a
+            result that matches the search, the API returns `400 Bad Request`.
         sortBy:
           type: string
           enum:
