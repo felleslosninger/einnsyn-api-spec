@@ -8649,6 +8649,20 @@ components:
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
                 - $ref: '#/components/schemas/Enhet.Enhet'
           description: The parent unit in the organizational hierarchy.
+        linkedToEnhet:
+          type: array
+          items:
+            anyOf:
+              - type: string
+                format: id
+                description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+              - $ref: '#/components/schemas/Enhet.Enhet'
+          description: |-
+            Other units this unit belongs to, outside the organizational hierarchy. Used by units such as
+            intermunicipal companies to list the municipalities that own them. A search filtered on one
+            of the linked units also returns documents from this unit. Accepts an Enhet ID or an
+            organization number, and each unit must already exist. Does not give the linked units any
+            access to this unit.
       allOf:
         - $ref: '#/components/schemas/Base.Base'
       description: Represents an organizational unit within the public sector, such as a municipality, a government agency, or a department. This is a central model for identifying the public entities that own and manage the information in eInnsyn.
@@ -8776,6 +8790,20 @@ components:
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
                 - $ref: '#/components/schemas/Enhet.EnhetUpdate'
           description: The parent unit in the organizational hierarchy.
+        linkedToEnhet:
+          type: array
+          items:
+            anyOf:
+              - type: string
+                format: id
+                description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+              - $ref: '#/components/schemas/Enhet.Enhet'
+          description: |-
+            Other units this unit belongs to, outside the organizational hierarchy. Used by units such as
+            intermunicipal companies to list the municipalities that own them. A search filtered on one
+            of the linked units also returns documents from this unit. Accepts an Enhet ID or an
+            organization number, and each unit must already exist. Does not give the linked units any
+            access to this unit.
       allOf:
         - $ref: '#/components/schemas/Base.BaseUpdate'
       description: Represents an organizational unit within the public sector, such as a municipality, a government agency, or a department. This is a central model for identifying the public entities that own and manage the information in eInnsyn.

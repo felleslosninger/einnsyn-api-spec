@@ -274,6 +274,15 @@ namespace Enhet {
 
     /** The parent unit in the organizational hierarchy. */
     parent?: ExpandableField<Enhet>;
+
+    /**
+     * Other units this unit belongs to, outside the organizational hierarchy. Used by units such as
+     * intermunicipal companies to list the municipalities that own them. A search filtered on one
+     * of the linked units also returns documents from this unit. Accepts an Enhet ID or an
+     * organization number, and each unit must already exist. Does not give the linked units any
+     * access to this unit.
+     */
+    linkedToEnhet?: ExpandableField<Enhet>[];
   }
 }
 
