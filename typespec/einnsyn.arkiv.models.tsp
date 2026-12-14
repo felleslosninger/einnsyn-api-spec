@@ -356,6 +356,10 @@ namespace Journalpost {
     /** The authenticated user's own requests for access to this record. Only set for logged-in users. */
     @visibility(Lifecycle.Read)
     innsynskrav?: ExpandableField<Innsynskrav.Innsynskrav>[];
+
+    /** Meeting cases that refer to this record, typically as their saksframlegg. */
+    @visibility(Lifecycle.Read)
+    moetesak?: ExpandableField<Moetesak.Moetesak>[];
   }
 }
 
@@ -695,7 +699,13 @@ namespace Moetesak {
     /** Legacy field for the meeting case type. */
     legacyMoetesakstype?: string;
 
-    /** Legacy field for a reference to another meeting case. */
+    /** The Journalpost this meeting case refers to, typically its saksframlegg. */
+    journalpost?: ExpandableField<Journalpost.Journalpost>;
+
+    /**
+     * Legacy field for the IRI of the Journalpost this meeting case refers to. Ignored when
+     * journalpost is set.
+     */
     legacyReferanseTilMoetesak?: string;
   }
 }
