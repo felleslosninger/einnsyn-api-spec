@@ -207,7 +207,7 @@ namespace Enhet {
     navnSami?: string;
 
     /** The 9-digit organization number from the Brønnøysund Register Centre. Only admins can change it after creation. */
-    @pattern("^[0-9]{9}$") orgnummer: string;
+    @pattern("^[0-9]{9}$") orgnummer?: string;
 
     /** An internal code or identifier for the unit. */
     enhetskode?: string;
@@ -221,8 +221,8 @@ namespace Enhet {
     /** The primary contact phone number for the unit. */
     kontaktpunktTelefon?: string;
 
-    /** The dedicated email address for receiving Freedom of Information (FOI) requests. */
-    @format("email") innsynskravEpost: string;
+    /** The dedicated email address for receiving Freedom of Information (FOI) requests. Required for Enhets acting as a Journalenhet (the one publishing data). */
+    @format("email") innsynskravEpost?: string;
 
     /** The type of the organizational unit. Only admins can create top nodes, that is `DUMMYENHET` units whose ancestors are all `DUMMYENHET`. */
     @oneOf enhetstype:
