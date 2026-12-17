@@ -8549,9 +8549,7 @@ components:
       required:
         - entity
         - navn
-        - orgnummer
         - kontaktpunktEpost
-        - innsynskravEpost
         - enhetstype
       properties:
         entity:
@@ -8595,7 +8593,7 @@ components:
         innsynskravEpost:
           type: string
           format: email
-          description: The dedicated email address for receiving Freedom of Information (FOI) requests.
+          description: The dedicated email address for receiving Freedom of Information (FOI) requests. Required for Enhets acting as a Journalenhet (the one publishing data).
         enhetstype:
           type: string
           enum:
@@ -8722,7 +8720,7 @@ components:
         innsynskravEpost:
           type: string
           format: email
-          description: The dedicated email address for receiving Freedom of Information (FOI) requests.
+          description: The dedicated email address for receiving Freedom of Information (FOI) requests. Required for Enhets acting as a Journalenhet (the one publishing data).
         enhetstype:
           type: string
           enum:
@@ -9363,6 +9361,16 @@ components:
                 description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
               - $ref: '#/components/schemas/Innsynskrav.Innsynskrav'
           description: The authenticated user's own requests for access to this record. Only set for logged-in users.
+          readOnly: true
+        moetesak:
+          type: array
+          items:
+            anyOf:
+              - type: string
+                format: id
+                description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+              - $ref: '#/components/schemas/Moetesak.Moetesak'
+          description: Meeting cases that refer to this record, typically as their saksframlegg.
           readOnly: true
       allOf:
         - $ref: '#/components/schemas/Registrering.Registrering'
@@ -11010,9 +11018,19 @@ components:
         legacyMoetesakstype:
           type: string
           description: Legacy field for the meeting case type.
+        journalpost:
+          allOf:
+            - anyOf:
+                - type: string
+                  format: id
+                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                - $ref: '#/components/schemas/Journalpost.Journalpost'
+          description: The Journalpost this meeting case refers to, typically its saksframlegg.
         legacyReferanseTilMoetesak:
           type: string
-          description: Legacy field for a reference to another meeting case.
+          description: |-
+            Legacy field for the IRI of the Journalpost this meeting case refers to. Ignored when
+            journalpost is set.
       allOf:
         - $ref: '#/components/schemas/Registrering.Registrering'
       description: Represents a case discussed in a meeting.
@@ -11079,9 +11097,18 @@ components:
         legacyMoetesakstype:
           type: string
           description: Legacy field for the meeting case type.
+        journalpost:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Journalpost.JournalpostCreate'
+          description: The Journalpost this meeting case refers to, typically its saksframlegg.
         legacyReferanseTilMoetesak:
           type: string
-          description: Legacy field for a reference to another meeting case.
+          description: |-
+            Legacy field for the IRI of the Journalpost this meeting case refers to. Ignored when
+            journalpost is set.
       allOf:
         - $ref: '#/components/schemas/Registrering.RegistreringCreate'
       description: Represents a case discussed in a meeting.
@@ -11148,9 +11175,19 @@ components:
         legacyMoetesakstype:
           type: string
           description: Legacy field for the meeting case type.
+        journalpost:
+          allOf:
+            - anyOf:
+                - type: string
+                  format: id
+                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                - $ref: '#/components/schemas/Journalpost.JournalpostCreateItem'
+          description: The Journalpost this meeting case refers to, typically its saksframlegg.
         legacyReferanseTilMoetesak:
           type: string
-          description: Legacy field for a reference to another meeting case.
+          description: |-
+            Legacy field for the IRI of the Journalpost this meeting case refers to. Ignored when
+            journalpost is set.
       allOf:
         - $ref: '#/components/schemas/Registrering.RegistreringCreateItem'
       description: Represents a case discussed in a meeting.
@@ -11215,9 +11252,18 @@ components:
         legacyMoetesakstype:
           type: string
           description: Legacy field for the meeting case type.
+        journalpost:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Journalpost.JournalpostUpdate'
+          description: The Journalpost this meeting case refers to, typically its saksframlegg.
         legacyReferanseTilMoetesak:
           type: string
-          description: Legacy field for a reference to another meeting case.
+          description: |-
+            Legacy field for the IRI of the Journalpost this meeting case refers to. Ignored when
+            journalpost is set.
       allOf:
         - $ref: '#/components/schemas/Registrering.RegistreringUpdate'
       description: Represents a case discussed in a meeting.
