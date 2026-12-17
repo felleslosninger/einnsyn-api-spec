@@ -274,6 +274,12 @@ namespace Enhet {
 
     /** The parent unit in the organizational hierarchy. */
     parent?: ExpandableField<Enhet>;
+
+    /**
+     * Units this unit belongs to outside the hierarchy, such as the owners of an IKS. A search on one
+     * of them also returns documents from this unit. Does not give them access to this unit.
+     */
+    linkedToEnhet?: ExpandableField<Enhet>[];
   }
 }
 
