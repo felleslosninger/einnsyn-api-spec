@@ -10,6 +10,7 @@ tags:
   - name: Dokumentbeskrivelse
   - name: Dokumentobjekt
   - name: Enhet
+  - name: EnhetLink
   - name: Identifikator
   - name: Journalpost
   - name: Klasse
@@ -233,7 +234,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Arkiv.Arkiv'
+              $ref: '#/components/schemas/Arkiv.ArkivCreate'
   /arkiv/{id}:
     get:
       operationId: ArkivRoutes_get
@@ -382,7 +383,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Arkiv.Arkiv'
+              $ref: '#/components/schemas/Arkiv.ArkivCreate'
   /arkiv/{id}/arkivdel:
     get:
       operationId: ArkivRoutes_listArkivdel
@@ -463,7 +464,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Arkivdel.Arkivdel'
+              $ref: '#/components/schemas/Arkivdel.ArkivdelCreate'
   /arkivdel:
     get:
       operationId: ArkivdelRoutes_list
@@ -668,7 +669,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Klasse.Klasse'
+              $ref: '#/components/schemas/Klasse.KlasseCreate'
   /arkivdel/{id}/klassifikasjonssystem:
     get:
       operationId: ArkivdelRoutes_listKlassifikasjonssystem
@@ -749,7 +750,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Klassifikasjonssystem.Klassifikasjonssystem'
+              $ref: '#/components/schemas/Klassifikasjonssystem.KlassifikasjonssystemCreate'
   /arkivdel/{id}/moetemappe:
     get:
       operationId: ArkivdelRoutes_listMoetemappe
@@ -1739,14 +1740,14 @@ paths:
                 - type: string
                   format: id
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Dokumentobjekt.Dokumentobjekt'
+                - $ref: '#/components/schemas/Dokumentobjekt.DokumentobjektCreate'
           application/json:
             schema:
               anyOf:
                 - type: string
                   format: id
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Dokumentobjekt.Dokumentobjekt'
+                - $ref: '#/components/schemas/Dokumentobjekt.DokumentobjektCreate'
   /dokumentobjekt:
     get:
       operationId: DokumentobjektRoutes_list
@@ -1946,7 +1947,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Enhet.Enhet'
+              $ref: '#/components/schemas/Enhet.EnhetCreate'
   /enhet/{id}:
     get:
       operationId: EnhetRoutes_get
@@ -2210,6 +2211,172 @@ paths:
                     description: The total number of matching items. Only returned by the search endpoint.
       tags:
         - Enhet
+  /enhet/{id}/linkedChild:
+    get:
+      operationId: EnhetRoutes_listLinkedChild
+      description: List the links to units that belong to this unit, such as an IKS it owns.
+      parameters:
+        - $ref: '#/components/parameters/Enhet.ListByEnhetParameters.id'
+        - $ref: '#/components/parameters/Enhet.ListByEnhetParameters.enhetId'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.expand'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.limit'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.sortOrder'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.startingAfter'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.endingBefore'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.ids'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.externalIds'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.journalenhet'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      anyOf:
+                        - type: string
+                          format: id
+                          description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                        - $ref: '#/components/schemas/EnhetLink.EnhetLink'
+                    description: A paginated list of items.
+                  next:
+                    type: string
+                    format: uri
+                    description: The URL for the next page of items.
+                  previous:
+                    type: string
+                    format: uri
+                    description: The URL for the previous page of items.
+                  total:
+                    type: object
+                    properties:
+                      value:
+                        type: integer
+                        format: int64
+                        description: The number of matching items. A lower bound when `capped` is true.
+                      capped:
+                        type: boolean
+                        description: True if counting stopped at `value`, meaning there are at least `value` matching items.
+                    required:
+                      - value
+                      - capped
+                    description: The total number of matching items. Only returned by the search endpoint.
+      tags:
+        - Enhet
+    post:
+      operationId: EnhetRoutes_addLinkedChild
+      description: Link a unit that belongs to this unit. This unit's side is approved; the child's side is approved too if you have access to it. If the link exists, the sides you have access to are approved.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: id
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnhetLink.EnhetLink'
+      tags:
+        - Enhet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnhetLink.EnhetLinkCreate'
+  /enhet/{id}/linkedParent:
+    get:
+      operationId: EnhetRoutes_listLinkedParent
+      description: List the links to units this unit belongs to, such as the owners of an IKS.
+      parameters:
+        - $ref: '#/components/parameters/Enhet.ListByEnhetParameters.id'
+        - $ref: '#/components/parameters/Enhet.ListByEnhetParameters.enhetId'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.expand'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.limit'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.sortOrder'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.startingAfter'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.endingBefore'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.ids'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.externalIds'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.journalenhet'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      anyOf:
+                        - type: string
+                          format: id
+                          description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                        - $ref: '#/components/schemas/EnhetLink.EnhetLink'
+                    description: A paginated list of items.
+                  next:
+                    type: string
+                    format: uri
+                    description: The URL for the next page of items.
+                  previous:
+                    type: string
+                    format: uri
+                    description: The URL for the previous page of items.
+                  total:
+                    type: object
+                    properties:
+                      value:
+                        type: integer
+                        format: int64
+                        description: The number of matching items. A lower bound when `capped` is true.
+                      capped:
+                        type: boolean
+                        description: True if counting stopped at `value`, meaning there are at least `value` matching items.
+                    required:
+                      - value
+                      - capped
+                    description: The total number of matching items. Only returned by the search endpoint.
+      tags:
+        - Enhet
+    post:
+      operationId: EnhetRoutes_addLinkedParent
+      description: Link this unit to a unit it belongs to. This unit's side is approved; the parent's side is approved too if you have access to it. If the link exists, the sides you have access to are approved.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: id
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnhetLink.EnhetLink'
+      tags:
+        - Enhet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnhetLink.EnhetLinkCreate'
   /enhet/{id}/underenhet:
     get:
       operationId: EnhetRoutes_listUnderenhet
@@ -2294,14 +2461,138 @@ paths:
                 - type: string
                   format: id
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Enhet.Enhet'
+                - $ref: '#/components/schemas/Enhet.EnhetCreate'
           application/json:
             schema:
               anyOf:
                 - type: string
                   format: id
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Enhet.Enhet'
+                - $ref: '#/components/schemas/Enhet.EnhetCreate'
+  /enhetLink:
+    get:
+      operationId: EnhetLinkRoutes_list
+      description: List all objects.
+      parameters:
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.expand'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.limit'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.sortOrder'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.startingAfter'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.endingBefore'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.ids'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.externalIds'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.journalenhet'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      anyOf:
+                        - type: string
+                          format: id
+                          description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                        - $ref: '#/components/schemas/EnhetLink.EnhetLink'
+                    description: A paginated list of items.
+                  next:
+                    type: string
+                    format: uri
+                    description: The URL for the next page of items.
+                  previous:
+                    type: string
+                    format: uri
+                    description: The URL for the previous page of items.
+                  total:
+                    type: object
+                    properties:
+                      value:
+                        type: integer
+                        format: int64
+                        description: The number of matching items. A lower bound when `capped` is true.
+                      capped:
+                        type: boolean
+                        description: True if counting stopped at `value`, meaning there are at least `value` matching items.
+                    required:
+                      - value
+                      - capped
+                    description: The total number of matching items. Only returned by the search endpoint.
+      tags:
+        - EnhetLink
+  /enhetLink/{id}:
+    get:
+      operationId: EnhetLinkRoutes_get
+      description: Get an object.
+      parameters:
+        - $ref: '#/components/parameters/QueryParameters.GetParameters'
+        - name: id
+          in: path
+          required: true
+          description: The ID of the object.
+          schema:
+            type: string
+            format: id
+      responses:
+        '200':
+          description: The object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnhetLink.EnhetLink'
+      tags:
+        - EnhetLink
+    patch:
+      operationId: EnhetLinkRoutes_update
+      description: Update an object.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the object.
+          schema:
+            type: string
+            format: id
+      responses:
+        '200':
+          description: The updated object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnhetLink.EnhetLink'
+      tags:
+        - EnhetLink
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnhetLink.EnhetLinkUpdate'
+    delete:
+      operationId: EnhetLinkRoutes_delete
+      description: Delete an object.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the object.
+          schema:
+            type: string
+            format: id
+      responses:
+        '200':
+          description: The deleted object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnhetLink.EnhetLink'
+      tags:
+        - EnhetLink
   /identifikator:
     get:
       operationId: IdentifikatorRoutes_list
@@ -2981,14 +3272,14 @@ paths:
                 - type: string
                   format: id
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Dokumentbeskrivelse.Dokumentbeskrivelse'
+                - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreate'
           application/json:
             schema:
               anyOf:
                 - type: string
                   format: id
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Dokumentbeskrivelse.Dokumentbeskrivelse'
+                - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreate'
   /journalpost/{id}/dokumentbeskrivelse/{dokumentbeskrivelseId}:
     delete:
       operationId: JournalpostRoutes_deleteDokumentbeskrivelse
@@ -3204,14 +3495,14 @@ paths:
                 - type: string
                   format: id
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Skjerming.Skjerming'
+                - $ref: '#/components/schemas/Skjerming.SkjermingCreate'
           application/json:
             schema:
               anyOf:
                 - type: string
                   format: id
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Skjerming.Skjerming'
+                - $ref: '#/components/schemas/Skjerming.SkjermingCreate'
   /journalpost/{id}/skjerming/{skjermingId}:
     delete:
       operationId: JournalpostRoutes_deleteSkjerming
@@ -3441,7 +3732,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Klasse.Klasse'
+              $ref: '#/components/schemas/Klasse.KlasseCreate'
   /klasse/{id}/moetemappe:
     get:
       operationId: KlasseRoutes_listMoetemappe
@@ -3760,7 +4051,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Klasse.Klasse'
+              $ref: '#/components/schemas/Klasse.KlasseCreate'
   /korrespondansepart:
     get:
       operationId: KorrespondansepartRoutes_list
@@ -4602,14 +4893,14 @@ paths:
                 - type: string
                   format: id
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Dokumentbeskrivelse.Dokumentbeskrivelse'
+                - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreate'
           application/json:
             schema:
               anyOf:
                 - type: string
                   format: id
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Dokumentbeskrivelse.Dokumentbeskrivelse'
+                - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreate'
   /moetedokument/{id}/dokumentbeskrivelse/{dokumentbeskrivelseId}:
     delete:
       operationId: MoetedokumentRoutes_deleteDokumentbeskrivelse
@@ -5309,14 +5600,14 @@ paths:
                 - type: string
                   format: id
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Dokumentbeskrivelse.Dokumentbeskrivelse'
+                - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreate'
           application/json:
             schema:
               anyOf:
                 - type: string
                   format: id
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Dokumentbeskrivelse.Dokumentbeskrivelse'
+                - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreate'
   /moetesak/{id}/dokumentbeskrivelse/{dokumentbeskrivelseId}:
     delete:
       operationId: MoetesakRoutes_deleteDokumentbeskrivelse
@@ -5462,7 +5753,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Utredning.Utredning'
+              $ref: '#/components/schemas/Utredning.UtredningCreate'
   /moetesak/{id}/vedtak:
     get:
       operationId: MoetesakRoutes_getVedtak
@@ -5502,7 +5793,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Vedtak.Vedtak'
+              $ref: '#/components/schemas/Vedtak.VedtakCreate'
   /moetesaksbeskrivelse:
     get:
       operationId: MoetesaksbeskrivelseRoutes_list
@@ -6074,7 +6365,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Skjerming.Skjerming'
+              $ref: '#/components/schemas/Skjerming.SkjermingCreate'
   /skjerming/{id}:
     get:
       operationId: SkjermingRoutes_get
@@ -6633,14 +6924,14 @@ paths:
                 - type: string
                   format: id
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Dokumentbeskrivelse.Dokumentbeskrivelse'
+                - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreate'
           application/json:
             schema:
               anyOf:
                 - type: string
                   format: id
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Dokumentbeskrivelse.Dokumentbeskrivelse'
+                - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreate'
   /utredning/{id}/utredningsdokument/{utredningsdokumentId}:
     delete:
       operationId: UtredningRoutes_deleteUtredningsdokument
@@ -6874,14 +7165,14 @@ paths:
                 - type: string
                   format: id
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Dokumentbeskrivelse.Dokumentbeskrivelse'
+                - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreate'
           application/json:
             schema:
               anyOf:
                 - type: string
                   format: id
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Dokumentbeskrivelse.Dokumentbeskrivelse'
+                - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreate'
   /vedtak/{id}/vedtaksdokument/{vedtaksdokumentId}:
     delete:
       operationId: VedtakRoutes_deleteVedtaksdokument
@@ -6987,7 +7278,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Votering.Votering'
+              $ref: '#/components/schemas/Votering.VoteringCreate'
   /votering:
     get:
       operationId: VoteringRoutes_list
@@ -8006,7 +8297,7 @@ components:
             - type: string
               format: id
               description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-            - $ref: '#/components/schemas/Enhet.Enhet'
+            - $ref: '#/components/schemas/Enhet.EnhetCreate'
           description: An Enhet that requests using this key will be associated with.
         bruker:
           anyOf:
@@ -8085,6 +8376,44 @@ components:
         - $ref: '#/components/schemas/ArkivBase.ArkivBase'
       description: Represents a top-level archive in the Noark structure.
       x-idPrefix: ark
+    Arkiv.ArkivCreate:
+      type: object
+      required:
+        - tittel
+      properties:
+        tittel:
+          type: string
+          description: The title of the archive.
+        arkiv:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Arkiv.ArkivCreate'
+          description: The parent archive to which this archive belongs.
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
+      description: Represents a top-level archive in the Noark structure.
+      x-idPrefix: ark
+    Arkiv.ArkivCreateItem:
+      type: object
+      required:
+        - tittel
+      properties:
+        tittel:
+          type: string
+          description: The title of the archive.
+        arkiv:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Arkiv.ArkivCreateItem'
+          description: The parent archive to which this archive belongs.
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
+      description: Represents a top-level archive in the Noark structure.
+      x-idPrefix: ark
     Arkiv.ArkivUpdate:
       type: object
       properties:
@@ -8134,6 +8463,54 @@ components:
               format: id
               description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
             - $ref: '#/components/schemas/Enhet.Enhet'
+          description: |-
+            The administrative unit that is responsible for the resource. This
+            is by default derived from the credentials used to authenticate the
+            request on creation, or it can manually be set to an Enhet owned by
+            that derived Enhet.
+      allOf:
+        - $ref: '#/components/schemas/Base.Base'
+      description: Properties shared by all Noark objects
+    ArkivBase.ArkivBaseCreate:
+      type: object
+      properties:
+        systemId:
+          type: string
+          format: id
+          description: |-
+            An identifier for the resource, given by the user's system.
+
+            For most entities the systemId is unique, and can be used in place of the eInnsynId when looking up a single object. It is *not* unique for Arkiv, Arkivdel and Klasse, and can not be used to look those up.
+        journalenhet:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Enhet.EnhetCreate'
+          description: |-
+            The administrative unit that is responsible for the resource. This
+            is by default derived from the credentials used to authenticate the
+            request on creation, or it can manually be set to an Enhet owned by
+            that derived Enhet.
+      allOf:
+        - $ref: '#/components/schemas/Base.Base'
+      description: Properties shared by all Noark objects
+    ArkivBase.ArkivBaseCreateItem:
+      type: object
+      properties:
+        systemId:
+          type: string
+          format: id
+          description: |-
+            An identifier for the resource, given by the user's system.
+
+            For most entities the systemId is unique, and can be used in place of the eInnsynId when looking up a single object. It is *not* unique for Arkiv, Arkivdel and Klasse, and can not be used to look those up.
+        journalenhet:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Enhet.EnhetCreateItem'
           description: |-
             The administrative unit that is responsible for the resource. This
             is by default derived from the credentials used to authenticate the
@@ -8192,6 +8569,30 @@ components:
           readOnly: true
       allOf:
         - $ref: '#/components/schemas/ArkivBase.ArkivBase'
+      description: Represents a subdivision of an archive (Arkiv). In the Noark 5 standard, an archive can be divided into one or more archive parts.
+      x-idPrefix: arkd
+    Arkivdel.ArkivdelCreate:
+      type: object
+      required:
+        - tittel
+      properties:
+        tittel:
+          type: string
+          description: The title of the Arkivdel.
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
+      description: Represents a subdivision of an archive (Arkiv). In the Noark 5 standard, an archive can be divided into one or more archive parts.
+      x-idPrefix: arkd
+    Arkivdel.ArkivdelCreateItem:
+      type: object
+      required:
+        - tittel
+      properties:
+        tittel:
+          type: string
+          description: The title of the Arkivdel.
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
       description: Represents a subdivision of an archive (Arkiv). In the Noark 5 standard, an archive can be divided into one or more archive parts.
       x-idPrefix: arkd
     Arkivdel.ArkivdelUpdate:
@@ -8316,6 +8717,38 @@ components:
           description: The format of the content (e.g., "text/html").
       allOf:
         - $ref: '#/components/schemas/ArkivBase.ArkivBase'
+      description: Represents a record of proceedings, often related to a decision-making process in a meeting.
+      x-idPrefix: bp
+    Behandlingsprotokoll.BehandlingsprotokollCreate:
+      type: object
+      required:
+        - tekstInnhold
+        - tekstFormat
+      properties:
+        tekstInnhold:
+          type: string
+          description: The content of the protocol.
+        tekstFormat:
+          type: string
+          description: The format of the content (e.g., "text/html").
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
+      description: Represents a record of proceedings, often related to a decision-making process in a meeting.
+      x-idPrefix: bp
+    Behandlingsprotokoll.BehandlingsprotokollCreateItem:
+      type: object
+      required:
+        - tekstInnhold
+        - tekstFormat
+      properties:
+        tekstInnhold:
+          type: string
+          description: The content of the protocol.
+        tekstFormat:
+          type: string
+          description: The format of the content (e.g., "text/html").
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
       description: Represents a record of proceedings, often related to a decision-making process in a meeting.
       x-idPrefix: bp
     Behandlingsprotokoll.BehandlingsprotokollUpdate:
@@ -8444,6 +8877,78 @@ components:
         - $ref: '#/components/schemas/ArkivBase.ArkivBase'
       description: Represents the metadata for a document. It is connected to a registry entry and describes a single document.
       x-idPrefix: db
+    Dokumentbeskrivelse.DokumentbeskrivelseCreate:
+      type: object
+      required:
+        - tittel
+        - tittelSensitiv
+        - dokumentnummer
+        - tilknyttetRegistreringSom
+      properties:
+        tittel:
+          type: string
+          description: The title of the document, with sensitive information redacted.
+        tittelSensitiv:
+          type: string
+          description: The title of the document, with sensitive information included.
+        dokumentnummer:
+          type: integer
+          description: The document number within the parent registry entry.
+        dokumenttype:
+          type: string
+          description: The type of document (e.g., 'letter', 'invoice').
+        tilknyttetRegistreringSom:
+          type: string
+          description: Describes the document's role in relation to the registry entry (e.g., 'main document', 'attachment').
+        dokumentobjekt:
+          type: array
+          items:
+            anyOf:
+              - type: string
+                format: id
+                description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+              - $ref: '#/components/schemas/Dokumentobjekt.DokumentobjektCreateItem'
+          description: The associated electronic document(s).
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
+      description: Represents the metadata for a document. It is connected to a registry entry and describes a single document.
+      x-idPrefix: db
+    Dokumentbeskrivelse.DokumentbeskrivelseCreateItem:
+      type: object
+      required:
+        - tittel
+        - tittelSensitiv
+        - dokumentnummer
+        - tilknyttetRegistreringSom
+      properties:
+        tittel:
+          type: string
+          description: The title of the document, with sensitive information redacted.
+        tittelSensitiv:
+          type: string
+          description: The title of the document, with sensitive information included.
+        dokumentnummer:
+          type: integer
+          description: The document number within the parent registry entry.
+        dokumenttype:
+          type: string
+          description: The type of document (e.g., 'letter', 'invoice').
+        tilknyttetRegistreringSom:
+          type: string
+          description: Describes the document's role in relation to the registry entry (e.g., 'main document', 'attachment').
+        dokumentobjekt:
+          type: array
+          items:
+            anyOf:
+              - type: string
+                format: id
+                description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+              - $ref: '#/components/schemas/Dokumentobjekt.DokumentobjektCreateItem'
+          description: The associated electronic document(s).
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
+      description: Represents the metadata for a document. It is connected to a registry entry and describes a single document.
+      x-idPrefix: db
     Dokumentbeskrivelse.DokumentbeskrivelseUpdate:
       type: object
       properties:
@@ -8515,6 +9020,65 @@ components:
           readOnly: true
       allOf:
         - $ref: '#/components/schemas/ArkivBase.ArkivBase'
+      description: Represents an electronic document or file. It contains information needed to locate and render the document.
+      x-idPrefix: do
+    Dokumentobjekt.DokumentobjektCreate:
+      type: object
+      required:
+        - referanseDokumentfil
+      properties:
+        referanseDokumentfil:
+          type: string
+          format: uri
+          description: A reference (URL) to the document file. This will be hidden from public view unless it redirects to a HTML page.
+        format:
+          type: string
+          description: The file format of the document (e.g., 'PDF/A').
+        sjekksum:
+          type: string
+          description: The checksum of the document file, for integrity verification.
+        sjekksumAlgoritme:
+          type: string
+          description: The algorithm used to calculate the checksum (e.g., 'SHA-256').
+        dokumentbeskrivelse:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreate'
+          description: The document description this object belongs to.
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
+      description: Represents an electronic document or file. It contains information needed to locate and render the document.
+      x-idPrefix: do
+    Dokumentobjekt.DokumentobjektCreateItem:
+      type: object
+      required:
+        - referanseDokumentfil
+      properties:
+        referanseDokumentfil:
+          type: string
+          format: uri
+          description: A reference (URL) to the document file. This will be hidden from public view unless it redirects to a HTML page.
+        format:
+          type: string
+          description: The file format of the document (e.g., 'PDF/A').
+        sjekksum:
+          type: string
+          description: The checksum of the document file, for integrity verification.
+        sjekksumAlgoritme:
+          type: string
+          description: The algorithm used to calculate the checksum (e.g., 'SHA-256').
+        dokumentbeskrivelse:
+          allOf:
+            - anyOf:
+                - type: string
+                  format: id
+                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreateItem'
+          description: The document description this object belongs to.
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
       description: Represents an electronic document or file. It contains information needed to locate and render the document.
       x-idPrefix: do
     Dokumentobjekt.DokumentobjektUpdate:
@@ -8661,20 +9225,256 @@ components:
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
                 - $ref: '#/components/schemas/Enhet.Enhet'
           description: The parent unit in the organizational hierarchy.
-        linkedToEnhet:
+        linkedChild:
           type: array
           items:
             anyOf:
               - type: string
                 format: id
                 description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-              - $ref: '#/components/schemas/Enhet.Enhet'
-          description: |-
-            Other units this unit belongs to, outside the organizational hierarchy. Used by units such as
-            intermunicipal companies to list the municipalities that own them. A search filtered on one
-            of the linked units also returns documents from this unit. Accepts an Enhet ID or an
-            organization number, and each unit must already exist. Does not give the linked units any
-            access to this unit.
+              - $ref: '#/components/schemas/EnhetLink.EnhetLink'
+          description: Links to units that belong to this unit outside the hierarchy, such as an IKS this unit owns. Pending links are listed only for admins and for those with access to one of the two units.
+          readOnly: true
+        linkedParent:
+          type: array
+          items:
+            anyOf:
+              - type: string
+                format: id
+                description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+              - $ref: '#/components/schemas/EnhetLink.EnhetLink'
+          description: Links to units this unit belongs to outside the hierarchy, such as the owners of an IKS. Pending links are listed only for admins and for those with access to one of the two units.
+          readOnly: true
+      allOf:
+        - $ref: '#/components/schemas/Base.Base'
+      description: Represents an organizational unit within the public sector, such as a municipality, a government agency, or a department. This is a central model for identifying the public entities that own and manage the information in eInnsyn.
+      x-idPrefix: enh
+    Enhet.EnhetCreate:
+      type: object
+      required:
+        - navn
+        - kontaktpunktEpost
+        - enhetstype
+      properties:
+        slug:
+          type: string
+          pattern: ^[a-z0-9\-]+$
+          description: A URL-friendly unique slug for the resource.
+        navn:
+          type: string
+          description: The official name of the unit in Norwegian bokmål.
+        navnNynorsk:
+          type: string
+          description: The name of the unit in Norwegian nynorsk.
+        navnEngelsk:
+          type: string
+          description: The name of the unit in English.
+        navnSami:
+          type: string
+          description: The name of the unit in Sami.
+        orgnummer:
+          type: string
+          pattern: ^[0-9]{9}$
+          description: The 9-digit organization number from the Brønnøysund Register Centre. Only admins can change it after creation.
+        enhetskode:
+          type: string
+          description: An internal code or identifier for the unit.
+        kontaktpunktAdresse:
+          type: string
+          description: The postal address for the unit's contact point.
+        kontaktpunktEpost:
+          type: string
+          format: email
+          description: The primary contact email address for the unit.
+        kontaktpunktTelefon:
+          type: string
+          description: The primary contact phone number for the unit.
+        innsynskravEpost:
+          type: string
+          format: email
+          description: The dedicated email address for receiving Freedom of Information (FOI) requests. Required for Enhets acting as a Journalenhet (the one publishing data).
+        enhetstype:
+          type: string
+          enum:
+            - ADMINISTRATIVENHET
+            - AVDELING
+            - BYDEL
+            - DUMMYENHET
+            - FYLKE
+            - KOMMUNE
+            - ORGAN
+            - SEKSJON
+            - UTVALG
+            - VIRKSOMHET
+          description: The type of the organizational unit. Only admins can create top nodes, that is `DUMMYENHET` units whose ancestors are all `DUMMYENHET`.
+        avsluttetDato:
+          type: string
+          format: date
+          description: The date when the unit was officially dissolved or became inactive.
+        skjult:
+          type: boolean
+          description: If true, this unit should be hidden from public view.
+        verified:
+          type: boolean
+          description: Whether an admin has verified this unit. Unverified units are listed only for admins, can be fetched by id or orgnummer by admins and the unit itself, and cannot publish data or create API keys. Only admins can read or set this field.
+        eFormidling:
+          type: boolean
+          description: If true, this unit is configured to use the eFormidling platform for digital communication.
+        teknisk:
+          type: boolean
+          description: If true, this is a technical or system-internal unit, not a real-world organizational unit.
+        skalKonvertereId:
+          type: boolean
+          description: A flag indicating if legacy identifiers for this unit should be converted.
+        skalMottaKvittering:
+          type: boolean
+          description: A flag indicating if the unit should receive receipts for submissions.
+        visToppnode:
+          type: boolean
+          description: A UI hint to display this unit as a top-level node in a hierarchy.
+        orderXmlVersjon:
+          type: integer
+          description: The version of the order XML format used by this unit.
+        underenhet:
+          type: array
+          items:
+            anyOf:
+              - type: string
+                format: id
+                description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+              - $ref: '#/components/schemas/Enhet.EnhetCreateItem'
+          description: A list of sub-units belonging to this unit.
+        handteresAv:
+          allOf:
+            - anyOf:
+                - type: string
+                  format: id
+                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                - $ref: '#/components/schemas/Enhet.EnhetCreate'
+          description: The unit that is responsible for handling tasks on behalf of this unit.
+        parent:
+          allOf:
+            - anyOf:
+                - type: string
+                  format: id
+                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                - $ref: '#/components/schemas/Enhet.EnhetCreate'
+          description: The parent unit in the organizational hierarchy.
+      allOf:
+        - $ref: '#/components/schemas/Base.Base'
+      description: Represents an organizational unit within the public sector, such as a municipality, a government agency, or a department. This is a central model for identifying the public entities that own and manage the information in eInnsyn.
+      x-idPrefix: enh
+    Enhet.EnhetCreateItem:
+      type: object
+      required:
+        - navn
+        - kontaktpunktEpost
+        - enhetstype
+      properties:
+        slug:
+          type: string
+          pattern: ^[a-z0-9\-]+$
+          description: A URL-friendly unique slug for the resource.
+        navn:
+          type: string
+          description: The official name of the unit in Norwegian bokmål.
+        navnNynorsk:
+          type: string
+          description: The name of the unit in Norwegian nynorsk.
+        navnEngelsk:
+          type: string
+          description: The name of the unit in English.
+        navnSami:
+          type: string
+          description: The name of the unit in Sami.
+        orgnummer:
+          type: string
+          pattern: ^[0-9]{9}$
+          description: The 9-digit organization number from the Brønnøysund Register Centre. Only admins can change it after creation.
+        enhetskode:
+          type: string
+          description: An internal code or identifier for the unit.
+        kontaktpunktAdresse:
+          type: string
+          description: The postal address for the unit's contact point.
+        kontaktpunktEpost:
+          type: string
+          format: email
+          description: The primary contact email address for the unit.
+        kontaktpunktTelefon:
+          type: string
+          description: The primary contact phone number for the unit.
+        innsynskravEpost:
+          type: string
+          format: email
+          description: The dedicated email address for receiving Freedom of Information (FOI) requests. Required for Enhets acting as a Journalenhet (the one publishing data).
+        enhetstype:
+          type: string
+          enum:
+            - ADMINISTRATIVENHET
+            - AVDELING
+            - BYDEL
+            - DUMMYENHET
+            - FYLKE
+            - KOMMUNE
+            - ORGAN
+            - SEKSJON
+            - UTVALG
+            - VIRKSOMHET
+          description: The type of the organizational unit. Only admins can create top nodes, that is `DUMMYENHET` units whose ancestors are all `DUMMYENHET`.
+        avsluttetDato:
+          type: string
+          format: date
+          description: The date when the unit was officially dissolved or became inactive.
+        skjult:
+          type: boolean
+          description: If true, this unit should be hidden from public view.
+        verified:
+          type: boolean
+          description: Whether an admin has verified this unit. Unverified units are listed only for admins, can be fetched by id or orgnummer by admins and the unit itself, and cannot publish data or create API keys. Only admins can read or set this field.
+        eFormidling:
+          type: boolean
+          description: If true, this unit is configured to use the eFormidling platform for digital communication.
+        teknisk:
+          type: boolean
+          description: If true, this is a technical or system-internal unit, not a real-world organizational unit.
+        skalKonvertereId:
+          type: boolean
+          description: A flag indicating if legacy identifiers for this unit should be converted.
+        skalMottaKvittering:
+          type: boolean
+          description: A flag indicating if the unit should receive receipts for submissions.
+        visToppnode:
+          type: boolean
+          description: A UI hint to display this unit as a top-level node in a hierarchy.
+        orderXmlVersjon:
+          type: integer
+          description: The version of the order XML format used by this unit.
+        underenhet:
+          description: A list of sub-units belonging to this unit.
+          type: array
+          items:
+            anyOf:
+              - type: string
+                format: id
+                description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+              - $ref: '#/components/schemas/Enhet.EnhetCreateItem'
+        handteresAv:
+          allOf:
+            - anyOf:
+                - type: string
+                  format: id
+                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                - $ref: '#/components/schemas/Enhet.EnhetCreateItem'
+          description: The unit that is responsible for handling tasks on behalf of this unit.
+        parent:
+          allOf:
+            - anyOf:
+                - type: string
+                  format: id
+                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                - $ref: '#/components/schemas/Enhet.EnhetCreateItem'
+          description: The parent unit in the organizational hierarchy.
       allOf:
         - $ref: '#/components/schemas/Base.Base'
       description: Represents an organizational unit within the public sector, such as a municipality, a government agency, or a department. This is a central model for identifying the public entities that own and manage the information in eInnsyn.
@@ -8784,7 +9584,7 @@ components:
               - type: string
                 format: id
                 description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-              - $ref: '#/components/schemas/Enhet.Enhet'
+              - $ref: '#/components/schemas/Enhet.EnhetUpdateItem'
           description: A list of sub-units belonging to this unit.
         handteresAv:
           allOf:
@@ -8802,22 +9602,123 @@ components:
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
                 - $ref: '#/components/schemas/Enhet.EnhetUpdate'
           description: The parent unit in the organizational hierarchy.
-        linkedToEnhet:
+      allOf:
+        - $ref: '#/components/schemas/Base.BaseUpdate'
+      description: Represents an organizational unit within the public sector, such as a municipality, a government agency, or a department. This is a central model for identifying the public entities that own and manage the information in eInnsyn.
+      x-idPrefix: enh
+    Enhet.EnhetUpdateItem:
+      type: object
+      required:
+        - navn
+        - kontaktpunktEpost
+        - enhetstype
+      properties:
+        slug:
+          type: string
+          pattern: ^[a-z0-9\-]+$
+          description: A URL-friendly unique slug for the resource.
+        navn:
+          type: string
+          description: The official name of the unit in Norwegian bokmål.
+        navnNynorsk:
+          type: string
+          description: The name of the unit in Norwegian nynorsk.
+        navnEngelsk:
+          type: string
+          description: The name of the unit in English.
+        navnSami:
+          type: string
+          description: The name of the unit in Sami.
+        orgnummer:
+          type: string
+          pattern: ^[0-9]{9}$
+          description: The 9-digit organization number from the Brønnøysund Register Centre. Only admins can change it after creation.
+        enhetskode:
+          type: string
+          description: An internal code or identifier for the unit.
+        kontaktpunktAdresse:
+          type: string
+          description: The postal address for the unit's contact point.
+        kontaktpunktEpost:
+          type: string
+          format: email
+          description: The primary contact email address for the unit.
+        kontaktpunktTelefon:
+          type: string
+          description: The primary contact phone number for the unit.
+        innsynskravEpost:
+          type: string
+          format: email
+          description: The dedicated email address for receiving Freedom of Information (FOI) requests. Required for Enhets acting as a Journalenhet (the one publishing data).
+        enhetstype:
+          type: string
+          enum:
+            - ADMINISTRATIVENHET
+            - AVDELING
+            - BYDEL
+            - DUMMYENHET
+            - FYLKE
+            - KOMMUNE
+            - ORGAN
+            - SEKSJON
+            - UTVALG
+            - VIRKSOMHET
+          description: The type of the organizational unit. Only admins can create top nodes, that is `DUMMYENHET` units whose ancestors are all `DUMMYENHET`.
+        avsluttetDato:
+          type: string
+          format: date
+          description: The date when the unit was officially dissolved or became inactive.
+        skjult:
+          type: boolean
+          description: If true, this unit should be hidden from public view.
+        verified:
+          type: boolean
+          description: Whether an admin has verified this unit. Unverified units are listed only for admins, can be fetched by id or orgnummer by admins and the unit itself, and cannot publish data or create API keys. Only admins can read or set this field.
+        eFormidling:
+          type: boolean
+          description: If true, this unit is configured to use the eFormidling platform for digital communication.
+        teknisk:
+          type: boolean
+          description: If true, this is a technical or system-internal unit, not a real-world organizational unit.
+        skalKonvertereId:
+          type: boolean
+          description: A flag indicating if legacy identifiers for this unit should be converted.
+        skalMottaKvittering:
+          type: boolean
+          description: A flag indicating if the unit should receive receipts for submissions.
+        visToppnode:
+          type: boolean
+          description: A UI hint to display this unit as a top-level node in a hierarchy.
+        orderXmlVersjon:
+          type: integer
+          description: The version of the order XML format used by this unit.
+        underenhet:
+          description: A list of sub-units belonging to this unit.
           type: array
           items:
             anyOf:
               - type: string
                 format: id
                 description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-              - $ref: '#/components/schemas/Enhet.Enhet'
-          description: |-
-            Other units this unit belongs to, outside the organizational hierarchy. Used by units such as
-            intermunicipal companies to list the municipalities that own them. A search filtered on one
-            of the linked units also returns documents from this unit. Accepts an Enhet ID or an
-            organization number, and each unit must already exist. Does not give the linked units any
-            access to this unit.
+              - $ref: '#/components/schemas/Enhet.EnhetUpdateItem'
+        handteresAv:
+          allOf:
+            - anyOf:
+                - type: string
+                  format: id
+                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                - $ref: '#/components/schemas/Enhet.EnhetUpdateItem'
+          description: The unit that is responsible for handling tasks on behalf of this unit.
+        parent:
+          allOf:
+            - anyOf:
+                - type: string
+                  format: id
+                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                - $ref: '#/components/schemas/Enhet.EnhetUpdateItem'
+          description: The parent unit in the organizational hierarchy.
       allOf:
-        - $ref: '#/components/schemas/Base.BaseUpdate'
+        - $ref: '#/components/schemas/Base.Base'
       description: Represents an organizational unit within the public sector, such as a municipality, a government agency, or a department. This is a central model for identifying the public entities that own and manage the information in eInnsyn.
       x-idPrefix: enh
     Enhet.ListByEnhetParameters:
@@ -8836,6 +9737,89 @@ components:
           description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
       allOf:
         - $ref: '#/components/schemas/QueryParameters.ListParameters'
+    EnhetLink.EnhetLink:
+      type: object
+      required:
+        - entity
+      properties:
+        entity:
+          type: string
+          enum:
+            - EnhetLink
+          readOnly: true
+        child:
+          allOf:
+            - anyOf:
+                - type: string
+                  format: id
+                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                - $ref: '#/components/schemas/Enhet.Enhet'
+          description: The unit that belongs to the parent, such as an IKS. Cannot be changed after creation.
+        parent:
+          allOf:
+            - anyOf:
+                - type: string
+                  format: id
+                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                - $ref: '#/components/schemas/Enhet.Enhet'
+          description: The unit the child belongs to, such as an owner municipality. Cannot be changed after creation.
+        childApproved:
+          type: string
+          format: date-time
+          description: When the child approved the link. Set it on update to approve on behalf of the child; this needs access to the child, and the time of the request is stored.
+        parentApproved:
+          type: string
+          format: date-time
+          description: When the parent approved the link. Set it on update to approve on behalf of the parent; this needs access to the parent, and the time of the request is stored.
+      allOf:
+        - $ref: '#/components/schemas/Base.Base'
+      description: |-
+        A link between two units outside the organizational hierarchy, such as an IKS (the child) and one of the municipalities that own it (the parent). The link takes effect once both units have approved it: a search on the parent then also returns documents from the child. A link does not give either unit access to the other.
+
+        The unit that creates the link approves its own side. Each side approves when the link is created by someone with access to it, or later by updating the link.
+      x-idPrefix: enhlnk
+    EnhetLink.EnhetLinkCreate:
+      type: object
+      properties:
+        child:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Enhet.EnhetCreate'
+          description: The unit that belongs to the parent, such as an IKS. Cannot be changed after creation.
+        parent:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Enhet.EnhetCreate'
+          description: The unit the child belongs to, such as an owner municipality. Cannot be changed after creation.
+      allOf:
+        - $ref: '#/components/schemas/Base.Base'
+      description: |-
+        A link between two units outside the organizational hierarchy, such as an IKS (the child) and one of the municipalities that own it (the parent). The link takes effect once both units have approved it: a search on the parent then also returns documents from the child. A link does not give either unit access to the other.
+
+        The unit that creates the link approves its own side. Each side approves when the link is created by someone with access to it, or later by updating the link.
+      x-idPrefix: enhlnk
+    EnhetLink.EnhetLinkUpdate:
+      type: object
+      properties:
+        childApproved:
+          type: string
+          format: date-time
+          description: When the child approved the link. Set it on update to approve on behalf of the child; this needs access to the child, and the time of the request is stored.
+        parentApproved:
+          type: string
+          format: date-time
+          description: When the parent approved the link. Set it on update to approve on behalf of the parent; this needs access to the parent, and the time of the request is stored.
+      allOf:
+        - $ref: '#/components/schemas/Base.BaseUpdate'
+      description: |-
+        A link between two units outside the organizational hierarchy, such as an IKS (the child) and one of the municipalities that own it (the parent). The link takes effect once both units have approved it: a search on the parent then also returns documents from the child. A link does not give either unit access to the other.
+
+        The unit that creates the link approves its own side. Each side approves when the link is created by someone with access to it, or later by updating the link.
+      x-idPrefix: enhlnk
     Exceptions.AuthenticationException:
       type: object
       required:
@@ -9022,6 +10006,56 @@ components:
         - $ref: '#/components/schemas/ArkivBase.ArkivBase'
       description: Represents an identifier for a person, such as a case officer or an author.
       x-idPrefix: ide
+    Identifikator.IdentifikatorCreate:
+      type: object
+      required:
+        - navn
+        - identifikator
+        - initialer
+        - epostadresse
+      properties:
+        navn:
+          type: string
+          description: The full name of the person.
+        identifikator:
+          type: string
+          description: A unique identifier for the person, often a username or an employee ID.
+        initialer:
+          type: string
+          description: The initials of the person.
+        epostadresse:
+          type: string
+          format: email
+          description: The email address of the person.
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
+      description: Represents an identifier for a person, such as a case officer or an author.
+      x-idPrefix: ide
+    Identifikator.IdentifikatorCreateItem:
+      type: object
+      required:
+        - navn
+        - identifikator
+        - initialer
+        - epostadresse
+      properties:
+        navn:
+          type: string
+          description: The full name of the person.
+        identifikator:
+          type: string
+          description: A unique identifier for the person, often a username or an employee ID.
+        initialer:
+          type: string
+          description: The initials of the person.
+        epostadresse:
+          type: string
+          format: email
+          description: The email address of the person.
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
+      description: Represents an identifier for a person, such as a case officer or an author.
+      x-idPrefix: ide
     Identifikator.IdentifikatorUpdate:
       type: object
       properties:
@@ -9113,7 +10147,7 @@ components:
             - type: string
               format: id
               description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-            - $ref: '#/components/schemas/Enhet.Enhet'
+            - $ref: '#/components/schemas/Enhet.EnhetCreateItem'
           description: The public authority responsible for handling the request.
         sent:
           type: string
@@ -9451,7 +10485,7 @@ components:
             - type: string
               format: id
               description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-            - $ref: '#/components/schemas/Skjerming.Skjerming'
+            - $ref: '#/components/schemas/Skjerming.SkjermingCreate'
           description: Access control information for the registry entry.
         legacyJournalposttype:
           type: string
@@ -9469,7 +10503,7 @@ components:
             - type: string
               format: id
               description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-            - $ref: '#/components/schemas/Enhet.Enhet'
+            - $ref: '#/components/schemas/Enhet.EnhetCreate'
           description: The full administrative unit object responsible for the registry entry (expandable reference).
       allOf:
         - $ref: '#/components/schemas/Registrering.RegistreringCreate'
@@ -9522,7 +10556,7 @@ components:
             - type: string
               format: id
               description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-            - $ref: '#/components/schemas/Skjerming.Skjerming'
+            - $ref: '#/components/schemas/Skjerming.SkjermingCreateItem'
           description: Access control information for the registry entry.
         legacyJournalposttype:
           type: string
@@ -9540,7 +10574,7 @@ components:
             - type: string
               format: id
               description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-            - $ref: '#/components/schemas/Enhet.Enhet'
+            - $ref: '#/components/schemas/Enhet.EnhetCreateItem'
           description: The full administrative unit object responsible for the registry entry (expandable reference).
       allOf:
         - $ref: '#/components/schemas/Registrering.RegistreringCreateItem'
@@ -9674,6 +10708,72 @@ components:
         - $ref: '#/components/schemas/ArkivBase.ArkivBase'
       description: Klasse
       x-idPrefix: kla
+    Klasse.KlasseCreate:
+      type: object
+      required:
+        - tittel
+      properties:
+        tittel:
+          type: string
+          description: The title of the class.
+        klassifikasjonssystem:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Klassifikasjonssystem.KlassifikasjonssystemCreate'
+          description: An optional parent klassifikasjonssystem
+        klasse:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Klasse.KlasseCreate'
+          description: An optional parent klasse
+        arkivdel:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Arkivdel.ArkivdelCreate'
+          description: An optional parent arkivdel (non-standard field, due to legacy data)
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
+      description: Klasse
+      x-idPrefix: kla
+    Klasse.KlasseCreateItem:
+      type: object
+      required:
+        - tittel
+      properties:
+        tittel:
+          type: string
+          description: The title of the class.
+        klassifikasjonssystem:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Klassifikasjonssystem.KlassifikasjonssystemCreateItem'
+          description: An optional parent klassifikasjonssystem
+        klasse:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Klasse.KlasseCreateItem'
+          description: An optional parent klasse
+        arkivdel:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Arkivdel.ArkivdelCreateItem'
+          description: An optional parent arkivdel (non-standard field, due to legacy data)
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
+      description: Klasse
+      x-idPrefix: kla
     Klasse.KlasseUpdate:
       type: object
       properties:
@@ -9746,6 +10846,30 @@ components:
           readOnly: true
       allOf:
         - $ref: '#/components/schemas/ArkivBase.ArkivBase'
+      description: Represents a classification system used to organize and retrieve cases and documents.
+      x-idPrefix: ksys
+    Klassifikasjonssystem.KlassifikasjonssystemCreate:
+      type: object
+      required:
+        - tittel
+      properties:
+        tittel:
+          type: string
+          description: The title of the classification system.
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
+      description: Represents a classification system used to organize and retrieve cases and documents.
+      x-idPrefix: ksys
+    Klassifikasjonssystem.KlassifikasjonssystemCreateItem:
+      type: object
+      required:
+        - tittel
+      properties:
+        tittel:
+          type: string
+          description: The title of the classification system.
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
       description: Represents a classification system used to organize and retrieve cases and documents.
       x-idPrefix: ksys
     Klassifikasjonssystem.KlassifikasjonssystemUpdate:
@@ -9872,7 +10996,7 @@ components:
           type: string
           description: The code for the administrative Enhet associated with this Korrespondansepart.
       allOf:
-        - $ref: '#/components/schemas/ArkivBase.ArkivBase'
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
       description: Represents a correspondent, which is a sender or recipient of a document.
       x-idPrefix: kp
     Korrespondansepart.KorrespondansepartCreateItem:
@@ -9907,7 +11031,7 @@ components:
           type: string
           description: The code for the administrative Enhet associated with this Korrespondansepart.
       allOf:
-        - $ref: '#/components/schemas/ArkivBase.ArkivBase'
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
       description: Represents a correspondent, which is a sender or recipient of a document.
       x-idPrefix: kp
     Korrespondansepart.KorrespondansepartUpdate:
@@ -10205,7 +11329,7 @@ components:
             - type: string
               format: id
               description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-            - $ref: '#/components/schemas/Klasse.Klasse'
+            - $ref: '#/components/schemas/Klasse.KlasseCreate'
           description: An optional Klasse for this Mappe.
         matrikkelnummer:
           type: array
@@ -10217,7 +11341,7 @@ components:
               - $ref: '#/components/schemas/Matrikkelnummer.MatrikkelnummerCreateItem'
           description: Property identifiers (matrikkelnummer) associated with this Mappe.
       allOf:
-        - $ref: '#/components/schemas/ArkivBase.ArkivBase'
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
       description: An abstract base model for case files (Saksmappe) and meeting records (Moetemappe). It contains common properties for these folder-like structures.
     Mappe.MappeCreateItem:
       type: object
@@ -10253,9 +11377,10 @@ components:
             - type: string
               format: id
               description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-            - $ref: '#/components/schemas/Klasse.Klasse'
+            - $ref: '#/components/schemas/Klasse.KlasseCreateItem'
           description: An optional Klasse for this Mappe.
         matrikkelnummer:
+          description: Property identifiers (matrikkelnummer) associated with this Mappe.
           type: array
           items:
             anyOf:
@@ -10263,9 +11388,8 @@ components:
                 format: id
                 description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
               - $ref: '#/components/schemas/Matrikkelnummer.MatrikkelnummerCreateItem'
-          description: Property identifiers (matrikkelnummer) associated with this Mappe.
       allOf:
-        - $ref: '#/components/schemas/ArkivBase.ArkivBase'
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
       description: An abstract base model for case files (Saksmappe) and meeting records (Moetemappe). It contains common properties for these folder-like structures.
     Mappe.MappeUpdate:
       type: object
@@ -10418,7 +11542,7 @@ components:
           minimum: 0
           description: Section number (seksjonsnummer). 0 means no section.
       allOf:
-        - $ref: '#/components/schemas/ArkivBase.ArkivBase'
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
       description: Identifies a property unit (matrikkelenhet) in the Norwegian cadastre, following Kartverket's standard format.
       x-idPrefix: mat
     Matrikkelnummer.MatrikkelnummerCreateItem:
@@ -10449,7 +11573,7 @@ components:
           minimum: 0
           description: Section number (seksjonsnummer). 0 means no section.
       allOf:
-        - $ref: '#/components/schemas/ArkivBase.ArkivBase'
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
       description: Identifies a property unit (matrikkelenhet) in the Norwegian cadastre, following Kartverket's standard format.
       x-idPrefix: mat
     Matrikkelnummer.MatrikkelnummerUpdate:
@@ -10529,6 +11653,36 @@ components:
           description: The function or role of the participant in the meeting (e.g., 'Chairperson').
       allOf:
         - $ref: '#/components/schemas/ArkivBase.ArkivBase'
+      description: Represents a participant in a meeting.
+      x-idPrefix: md
+    Moetedeltaker.MoetedeltakerCreate:
+      type: object
+      required:
+        - moetedeltakerNavn
+      properties:
+        moetedeltakerNavn:
+          type: string
+          description: The name of the meeting participant.
+        moetedeltakerFunksjon:
+          type: string
+          description: The function or role of the participant in the meeting (e.g., 'Chairperson').
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
+      description: Represents a participant in a meeting.
+      x-idPrefix: md
+    Moetedeltaker.MoetedeltakerCreateItem:
+      type: object
+      required:
+        - moetedeltakerNavn
+      properties:
+        moetedeltakerNavn:
+          type: string
+          description: The name of the meeting participant.
+        moetedeltakerFunksjon:
+          type: string
+          description: The function or role of the participant in the meeting (e.g., 'Chairperson').
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
       description: Represents a participant in a meeting.
       x-idPrefix: md
     Moetedeltaker.MoetedeltakerUpdate:
@@ -10631,12 +11785,11 @@ components:
           type: string
           description: The case officer responsible for the document, including sensitive information.
         moetemappe:
-          allOf:
-            - anyOf:
-                - type: string
-                  format: id
-                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Moetemappe.MoetemappeCreateItem'
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Moetemappe.MoetemappeCreateItem'
           description: The meeting this document belongs to.
       allOf:
         - $ref: '#/components/schemas/Registrering.RegistreringCreateItem'
@@ -10843,20 +11996,18 @@ components:
           maxLength: 5000
           description: A link to a video recording of the meeting.
         referanseForrigeMoete:
-          allOf:
-            - anyOf:
-                - type: string
-                  format: id
-                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Moetemappe.MoetemappeCreateItem'
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Moetemappe.MoetemappeCreateItem'
           description: A reference to the previous meeting.
         referanseNesteMoete:
-          allOf:
-            - anyOf:
-                - type: string
-                  format: id
-                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Moetemappe.MoetemappeCreateItem'
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Moetemappe.MoetemappeCreateItem'
           description: A reference to the next meeting.
         moetedokument:
           type: array
@@ -11099,21 +12250,21 @@ components:
             - type: string
               format: id
               description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-            - $ref: '#/components/schemas/Utredning.Utredning'
+            - $ref: '#/components/schemas/Utredning.UtredningCreate'
           description: The report or investigation related to the case.
         innstilling:
           anyOf:
             - type: string
               format: id
               description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-            - $ref: '#/components/schemas/Moetesaksbeskrivelse.Moetesaksbeskrivelse'
+            - $ref: '#/components/schemas/Moetesaksbeskrivelse.MoetesaksbeskrivelseCreate'
           description: The recommendation or proposition for the case.
         vedtak:
           anyOf:
             - type: string
               format: id
               description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-            - $ref: '#/components/schemas/Vedtak.Vedtak'
+            - $ref: '#/components/schemas/Vedtak.VedtakCreate'
           description: The decision made in the case.
         moetemappe:
           anyOf:
@@ -11177,21 +12328,21 @@ components:
             - type: string
               format: id
               description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-            - $ref: '#/components/schemas/Utredning.Utredning'
+            - $ref: '#/components/schemas/Utredning.UtredningCreateItem'
           description: The report or investigation related to the case.
         innstilling:
           anyOf:
             - type: string
               format: id
               description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-            - $ref: '#/components/schemas/Moetesaksbeskrivelse.Moetesaksbeskrivelse'
+            - $ref: '#/components/schemas/Moetesaksbeskrivelse.MoetesaksbeskrivelseCreateItem'
           description: The recommendation or proposition for the case.
         vedtak:
           anyOf:
             - type: string
               format: id
               description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-            - $ref: '#/components/schemas/Vedtak.Vedtak'
+            - $ref: '#/components/schemas/Vedtak.VedtakCreateItem'
           description: The decision made in the case.
         moetemappe:
           anyOf:
@@ -11204,12 +12355,11 @@ components:
           type: string
           description: Legacy field for the meeting case type.
         journalpost:
-          allOf:
-            - anyOf:
-                - type: string
-                  format: id
-                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-                - $ref: '#/components/schemas/Journalpost.JournalpostCreateItem'
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Journalpost.JournalpostCreateItem'
           description: The Journalpost this meeting case refers to, typically its saksframlegg.
         legacyReferanseTilMoetesak:
           type: string
@@ -11316,6 +12466,38 @@ components:
           description: The format of the text content (e.g., "text/html").
       allOf:
         - $ref: '#/components/schemas/ArkivBase.ArkivBase'
+      description: Represents a textual description related to a meeting case, such as a recommendation or a report.
+      x-idPrefix: msb
+    Moetesaksbeskrivelse.MoetesaksbeskrivelseCreate:
+      type: object
+      required:
+        - tekstInnhold
+        - tekstFormat
+      properties:
+        tekstInnhold:
+          type: string
+          description: The text content of the description.
+        tekstFormat:
+          type: string
+          description: The format of the text content (e.g., "text/html").
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
+      description: Represents a textual description related to a meeting case, such as a recommendation or a report.
+      x-idPrefix: msb
+    Moetesaksbeskrivelse.MoetesaksbeskrivelseCreateItem:
+      type: object
+      required:
+        - tekstInnhold
+        - tekstFormat
+      properties:
+        tekstInnhold:
+          type: string
+          description: The text content of the description.
+        tekstFormat:
+          type: string
+          description: The format of the text content (e.g., "text/html").
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
       description: Represents a textual description related to a meeting case, such as a recommendation or a report.
       x-idPrefix: msb
     Moetesaksbeskrivelse.MoetesaksbeskrivelseUpdate:
@@ -11713,7 +12895,7 @@ components:
               - type: string
                 format: id
                 description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-              - $ref: '#/components/schemas/Dokumentbeskrivelse.Dokumentbeskrivelse'
+              - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreateItem'
         matrikkelnummer:
           type: array
           items:
@@ -11728,10 +12910,10 @@ components:
             - type: string
               format: id
               description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-            - $ref: '#/components/schemas/Enhet.Enhet'
+            - $ref: '#/components/schemas/Enhet.EnhetCreate'
           description: The administrative unit that has been handed the responsibility for this resource.
       allOf:
-        - $ref: '#/components/schemas/ArkivBase.ArkivBase'
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
       description: An abstract base model for registry entries, such as journal entries (Journalpost) and meeting-related entries (Moetesak, Moetedokument).
     Registrering.RegistreringCreateItem:
       type: object
@@ -11775,8 +12957,9 @@ components:
               - type: string
                 format: id
                 description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-              - $ref: '#/components/schemas/Dokumentbeskrivelse.Dokumentbeskrivelse'
+              - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreateItem'
         matrikkelnummer:
+          description: Property identifiers (matrikkelnummer) associated with this Registrering.
           type: array
           items:
             anyOf:
@@ -11784,16 +12967,15 @@ components:
                 format: id
                 description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
               - $ref: '#/components/schemas/Matrikkelnummer.MatrikkelnummerCreateItem'
-          description: Property identifiers (matrikkelnummer) associated with this Registrering.
         avhendetTil:
           anyOf:
             - type: string
               format: id
               description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
-            - $ref: '#/components/schemas/Enhet.Enhet'
+            - $ref: '#/components/schemas/Enhet.EnhetCreateItem'
           description: The administrative unit that has been handed the responsibility for this resource.
       allOf:
-        - $ref: '#/components/schemas/ArkivBase.ArkivBase'
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
       description: An abstract base model for registry entries, such as journal entries (Journalpost) and meeting-related entries (Moetesak, Moetedokument).
     Registrering.RegistreringUpdate:
       type: object
@@ -11961,7 +13143,6 @@ components:
           type: string
           format: date
         journalpost:
-          description: A list of journalposts associated with this Saksmappe. This is write-only, reads should use the separate `journalpost` endpoint.
           type: array
           items:
             anyOf:
@@ -11969,6 +13150,7 @@ components:
                 format: id
                 description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
               - $ref: '#/components/schemas/Journalpost.JournalpostCreateItem'
+          description: A list of journalposts associated with this Saksmappe. This is write-only, reads should use the separate `journalpost` endpoint.
         administrativEnhet:
           type: string
           description: A code for the administrative Enhet associated with this Saksmappe.
@@ -12362,6 +13544,36 @@ components:
         - $ref: '#/components/schemas/ArkivBase.ArkivBase'
       description: Represents access control information for a resource, specifying restrictions and the legal basis for them.
       x-idPrefix: skj
+    Skjerming.SkjermingCreate:
+      type: object
+      required:
+        - tilgangsrestriksjon
+      properties:
+        tilgangsrestriksjon:
+          type: string
+          description: The code for the access restriction.
+        skjermingshjemmel:
+          type: string
+          description: The legal basis for the access restriction (a reference to a law or regulation).
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
+      description: Represents access control information for a resource, specifying restrictions and the legal basis for them.
+      x-idPrefix: skj
+    Skjerming.SkjermingCreateItem:
+      type: object
+      required:
+        - tilgangsrestriksjon
+      properties:
+        tilgangsrestriksjon:
+          type: string
+          description: The code for the access restriction.
+        skjermingshjemmel:
+          type: string
+          description: The legal basis for the access restriction (a reference to a law or regulation).
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
+      description: Represents access control information for a resource, specifying restrictions and the legal basis for them.
+      x-idPrefix: skj
     Skjerming.SkjermingUpdate:
       type: object
       properties:
@@ -12569,6 +13781,72 @@ components:
         - $ref: '#/components/schemas/ArkivBase.ArkivBase'
       description: Represents a report or investigation related to a meeting case.
       x-idPrefix: utr
+    Utredning.UtredningCreate:
+      type: object
+      required:
+        - saksbeskrivelse
+        - innstilling
+      properties:
+        saksbeskrivelse:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Moetesaksbeskrivelse.MoetesaksbeskrivelseCreate'
+          description: The description of the case.
+        innstilling:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Moetesaksbeskrivelse.MoetesaksbeskrivelseCreate'
+          description: The recommendation or proposition.
+        utredningsdokument:
+          type: array
+          items:
+            anyOf:
+              - type: string
+                format: id
+                description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+              - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreateItem'
+          description: Documents that are part of the investigation.
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
+      description: Represents a report or investigation related to a meeting case.
+      x-idPrefix: utr
+    Utredning.UtredningCreateItem:
+      type: object
+      required:
+        - saksbeskrivelse
+        - innstilling
+      properties:
+        saksbeskrivelse:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Moetesaksbeskrivelse.MoetesaksbeskrivelseCreateItem'
+          description: The description of the case.
+        innstilling:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Moetesaksbeskrivelse.MoetesaksbeskrivelseCreateItem'
+          description: The recommendation or proposition.
+        utredningsdokument:
+          type: array
+          items:
+            anyOf:
+              - type: string
+                format: id
+                description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+              - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreateItem'
+          description: Documents that are part of the investigation.
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
+      description: Represents a report or investigation related to a meeting case.
+      x-idPrefix: utr
     Utredning.UtredningUpdate:
       type: object
       properties:
@@ -12667,6 +13945,98 @@ components:
         - $ref: '#/components/schemas/ArkivBase.ArkivBase'
       description: Represents a decision made in a meeting case.
       x-idPrefix: ved
+    Vedtak.VedtakCreate:
+      type: object
+      required:
+        - vedtakstekst
+        - dato
+      properties:
+        vedtakstekst:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Moetesaksbeskrivelse.MoetesaksbeskrivelseCreate'
+          description: The text of the decision.
+        votering:
+          type: array
+          items:
+            anyOf:
+              - type: string
+                format: id
+                description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+              - $ref: '#/components/schemas/Votering.VoteringCreateItem'
+          description: The voting results related to the decision.
+        behandlingsprotokoll:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Behandlingsprotokoll.BehandlingsprotokollCreate'
+          description: The protocol of proceedings for the decision.
+        vedtaksdokument:
+          type: array
+          items:
+            anyOf:
+              - type: string
+                format: id
+                description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+              - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreateItem'
+          description: The document containing the decision.
+        dato:
+          type: string
+          format: date
+          description: The date the decision was made.
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
+      description: Represents a decision made in a meeting case.
+      x-idPrefix: ved
+    Vedtak.VedtakCreateItem:
+      type: object
+      required:
+        - vedtakstekst
+        - dato
+      properties:
+        vedtakstekst:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Moetesaksbeskrivelse.MoetesaksbeskrivelseCreateItem'
+          description: The text of the decision.
+        votering:
+          type: array
+          items:
+            anyOf:
+              - type: string
+                format: id
+                description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+              - $ref: '#/components/schemas/Votering.VoteringCreateItem'
+          description: The voting results related to the decision.
+        behandlingsprotokoll:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Behandlingsprotokoll.BehandlingsprotokollCreateItem'
+          description: The protocol of proceedings for the decision.
+        vedtaksdokument:
+          type: array
+          items:
+            anyOf:
+              - type: string
+                format: id
+                description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+              - $ref: '#/components/schemas/Dokumentbeskrivelse.DokumentbeskrivelseCreateItem'
+          description: The document containing the decision.
+        dato:
+          type: string
+          format: date
+          description: The date the decision was made.
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
+      description: Represents a decision made in a meeting case.
+      x-idPrefix: ved
     Vedtak.VedtakUpdate:
       type: object
       properties:
@@ -12745,6 +14115,68 @@ components:
           description: The person or party the participant is representing, if applicable.
       allOf:
         - $ref: '#/components/schemas/ArkivBase.ArkivBase'
+      description: Represents a vote cast by a participant in a meeting.
+      x-idPrefix: vot
+    Votering.VoteringCreate:
+      type: object
+      required:
+        - moetedeltaker
+        - stemme
+      properties:
+        moetedeltaker:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Moetedeltaker.MoetedeltakerCreate'
+          description: The meeting participant who cast the vote.
+        stemme:
+          type: string
+          enum:
+            - Ja
+            - Nei
+            - Blankt
+          description: The vote cast ('Ja' for yes, 'Nei' for no, 'Blankt' for blank).
+        representerer:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Identifikator.IdentifikatorCreate'
+          description: The person or party the participant is representing, if applicable.
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreate'
+      description: Represents a vote cast by a participant in a meeting.
+      x-idPrefix: vot
+    Votering.VoteringCreateItem:
+      type: object
+      required:
+        - moetedeltaker
+        - stemme
+      properties:
+        moetedeltaker:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Moetedeltaker.MoetedeltakerCreateItem'
+          description: The meeting participant who cast the vote.
+        stemme:
+          type: string
+          enum:
+            - Ja
+            - Nei
+            - Blankt
+          description: The vote cast ('Ja' for yes, 'Nei' for no, 'Blankt' for blank).
+        representerer:
+          anyOf:
+            - type: string
+              format: id
+              description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+            - $ref: '#/components/schemas/Identifikator.IdentifikatorCreateItem'
+          description: The person or party the participant is representing, if applicable.
+      allOf:
+        - $ref: '#/components/schemas/ArkivBase.ArkivBaseCreateItem'
       description: Represents a vote cast by a participant in a meeting.
       x-idPrefix: vot
     Votering.VoteringUpdate:
