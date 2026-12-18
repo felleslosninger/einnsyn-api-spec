@@ -248,12 +248,56 @@ namespace Enhet {
     @get
     listArkiv(...ListByEnhetParameters): Responses.ListResponse<Arkiv.Arkiv>;
 
+    /**
+     * List the links to units that belong to this unit, such as an IKS it owns.
+     */
+    @route("/{id}/linkedChild")
+    @get
+    listLinkedChild(
+      ...ListByEnhetParameters,
+    ): Responses.ListResponse<EnhetLink.EnhetLink>;
+
+    /**
+     * Link a unit that belongs to this unit. This unit's side is approved; the child's side is approved too if you have access to it. If the link exists, the sides you have access to are approved.
+     */
+    @route("/{id}/linkedChild")
+    @post
+    addLinkedChild(
+      @path id: eInnsynId<Enhet>,
+      @body body: EnhetLink.EnhetLink,
+    ): Responses.AddResponse<EnhetLink.EnhetLink>;
+
+    /**
+     * List the links to units this unit belongs to, such as the owners of an IKS.
+     */
+    @route("/{id}/linkedParent")
+    @get
+    listLinkedParent(
+      ...ListByEnhetParameters,
+    ): Responses.ListResponse<EnhetLink.EnhetLink>;
+
+    /**
+     * Link this unit to a unit it belongs to. This unit's side is approved; the parent's side is approved too if you have access to it. If the link exists, the sides you have access to are approved.
+     */
+    @route("/{id}/linkedParent")
+    @post
+    addLinkedParent(
+      @path id: eInnsynId<Enhet>,
+      @body body: EnhetLink.EnhetLink,
+    ): Responses.AddResponse<EnhetLink.EnhetLink>;
+
     @route("/{id}/innsynskrav")
     @get
     listInnsynskrav(
       ...ListByEnhetParameters,
     ): Responses.ListResponse<Innsynskrav.Innsynskrav>;
   }
+}
+
+namespace EnhetLink {
+  @route("/enhetLink")
+  @tag("EnhetLink")
+  interface EnhetLinkRoutes extends Routable<EnhetLink> {}
 }
 
 namespace Identifikator {

@@ -276,10 +276,42 @@ namespace Enhet {
     parent?: ExpandableField<Enhet>;
 
     /**
-     * Units this unit belongs to outside the hierarchy, such as the owners of an IKS. A search on one
-     * of them also returns documents from this unit. Does not give them access to this unit.
+     * Links to units that belong to this unit outside the hierarchy, such as an IKS this unit owns. Pending links are listed only for admins and for those with access to one of the two units.
      */
-    linkedToEnhet?: ExpandableField<Enhet>[];
+    @visibility(Lifecycle.Read) linkedChild?: ExpandableField<EnhetLink.EnhetLink>[];
+
+    /**
+     * Links to units this unit belongs to outside the hierarchy, such as the owners of an IKS. Pending links are listed only for admins and for those with access to one of the two units.
+     */
+    @visibility(Lifecycle.Read) linkedParent?: ExpandableField<EnhetLink.EnhetLink>[];
+  }
+}
+
+namespace EnhetLink {
+  /**
+   * A link between two units outside the organizational hierarchy, such as an IKS (the child) and one of the municipalities that own it (the parent). The link takes effect once both units have approved it: a search on the parent then also returns documents from the child. A link does not give either unit access to the other.
+   *
+   * The unit that creates the link approves its own side. Each side approves when the link is created by someone with access to it, or later by updating the link.
+   */
+  @extension("x-idPrefix", "enhlnk")
+  model EnhetLink extends Base.Base {
+    @visibility(Lifecycle.Read) entity: "EnhetLink";
+
+    /** The unit that belongs to the parent, such as an IKS. Cannot be changed after creation. */
+    @visibility(Lifecycle.Create, Lifecycle.Read) child?: ExpandableField<Enhet.Enhet>;
+
+    /** The unit the child belongs to, such as an owner municipality. Cannot be changed after creation. */
+    @visibility(Lifecycle.Create, Lifecycle.Read) parent?: ExpandableField<Enhet.Enhet>;
+
+    /**
+     * When the child approved the link. Set it on update to approve on behalf of the child; this needs access to the child, and the time of the request is stored.
+     */
+    @visibility(Lifecycle.Read, Lifecycle.Update) childApproved?: utcDateTime;
+
+    /**
+     * When the parent approved the link. Set it on update to approve on behalf of the parent; this needs access to the parent, and the time of the request is stored.
+     */
+    @visibility(Lifecycle.Read, Lifecycle.Update) parentApproved?: utcDateTime;
   }
 }
 
