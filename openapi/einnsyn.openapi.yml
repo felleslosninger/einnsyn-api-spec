@@ -10,6 +10,7 @@ tags:
   - name: Dokumentbeskrivelse
   - name: Dokumentobjekt
   - name: Enhet
+  - name: EnhetLink
   - name: Identifikator
   - name: Journalpost
   - name: Klasse
@@ -2210,6 +2211,168 @@ paths:
                     description: The total number of matching items. Only returned by the search endpoint.
       tags:
         - Enhet
+  /enhet/{id}/linkedChild:
+    get:
+      operationId: EnhetRoutes_listLinkedChild
+      parameters:
+        - $ref: '#/components/parameters/Enhet.ListByEnhetParameters.id'
+        - $ref: '#/components/parameters/Enhet.ListByEnhetParameters.enhetId'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.expand'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.limit'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.sortOrder'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.startingAfter'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.endingBefore'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.ids'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.externalIds'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.journalenhet'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      anyOf:
+                        - type: string
+                          format: id
+                          description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                        - $ref: '#/components/schemas/EnhetLink.EnhetLink'
+                    description: A paginated list of items.
+                  next:
+                    type: string
+                    format: uri
+                    description: The URL for the next page of items.
+                  previous:
+                    type: string
+                    format: uri
+                    description: The URL for the previous page of items.
+                  total:
+                    type: object
+                    properties:
+                      value:
+                        type: integer
+                        format: int64
+                        description: The number of matching items. A lower bound when `capped` is true.
+                      capped:
+                        type: boolean
+                        description: True if counting stopped at `value`, meaning there are at least `value` matching items.
+                    required:
+                      - value
+                      - capped
+                    description: The total number of matching items. Only returned by the search endpoint.
+      tags:
+        - Enhet
+    post:
+      operationId: EnhetRoutes_addLinkedChild
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: id
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnhetLink.EnhetLink'
+      tags:
+        - Enhet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnhetLink.EnhetLink'
+  /enhet/{id}/linkedParent:
+    get:
+      operationId: EnhetRoutes_listLinkedParent
+      parameters:
+        - $ref: '#/components/parameters/Enhet.ListByEnhetParameters.id'
+        - $ref: '#/components/parameters/Enhet.ListByEnhetParameters.enhetId'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.expand'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.limit'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.sortOrder'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.startingAfter'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.endingBefore'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.ids'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.externalIds'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.journalenhet'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      anyOf:
+                        - type: string
+                          format: id
+                          description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                        - $ref: '#/components/schemas/EnhetLink.EnhetLink'
+                    description: A paginated list of items.
+                  next:
+                    type: string
+                    format: uri
+                    description: The URL for the next page of items.
+                  previous:
+                    type: string
+                    format: uri
+                    description: The URL for the previous page of items.
+                  total:
+                    type: object
+                    properties:
+                      value:
+                        type: integer
+                        format: int64
+                        description: The number of matching items. A lower bound when `capped` is true.
+                      capped:
+                        type: boolean
+                        description: True if counting stopped at `value`, meaning there are at least `value` matching items.
+                    required:
+                      - value
+                      - capped
+                    description: The total number of matching items. Only returned by the search endpoint.
+      tags:
+        - Enhet
+    post:
+      operationId: EnhetRoutes_addLinkedParent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: id
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnhetLink.EnhetLink'
+      tags:
+        - Enhet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnhetLink.EnhetLink'
   /enhet/{id}/underenhet:
     get:
       operationId: EnhetRoutes_listUnderenhet
@@ -2302,6 +2465,130 @@ paths:
                   format: id
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
                 - $ref: '#/components/schemas/Enhet.Enhet'
+  /enhetLink:
+    get:
+      operationId: EnhetLinkRoutes_list
+      description: List all objects.
+      parameters:
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.expand'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.limit'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.sortOrder'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.startingAfter'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.endingBefore'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.ids'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.externalIds'
+        - $ref: '#/components/parameters/QueryParameters.ListParameters.journalenhet'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      anyOf:
+                        - type: string
+                          format: id
+                          description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                        - $ref: '#/components/schemas/EnhetLink.EnhetLink'
+                    description: A paginated list of items.
+                  next:
+                    type: string
+                    format: uri
+                    description: The URL for the next page of items.
+                  previous:
+                    type: string
+                    format: uri
+                    description: The URL for the previous page of items.
+                  total:
+                    type: object
+                    properties:
+                      value:
+                        type: integer
+                        format: int64
+                        description: The number of matching items. A lower bound when `capped` is true.
+                      capped:
+                        type: boolean
+                        description: True if counting stopped at `value`, meaning there are at least `value` matching items.
+                    required:
+                      - value
+                      - capped
+                    description: The total number of matching items. Only returned by the search endpoint.
+      tags:
+        - EnhetLink
+  /enhetLink/{id}:
+    get:
+      operationId: EnhetLinkRoutes_get
+      description: Get an object.
+      parameters:
+        - $ref: '#/components/parameters/QueryParameters.GetParameters'
+        - name: id
+          in: path
+          required: true
+          description: The ID of the object.
+          schema:
+            type: string
+            format: id
+      responses:
+        '200':
+          description: The object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnhetLink.EnhetLink'
+      tags:
+        - EnhetLink
+    patch:
+      operationId: EnhetLinkRoutes_update
+      description: Update an object.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the object.
+          schema:
+            type: string
+            format: id
+      responses:
+        '200':
+          description: The updated object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnhetLink.EnhetLink'
+      tags:
+        - EnhetLink
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnhetLink.EnhetLinkUpdate'
+    delete:
+      operationId: EnhetLinkRoutes_delete
+      description: Delete an object.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the object.
+          schema:
+            type: string
+            format: id
+      responses:
+        '200':
+          description: The deleted object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnhetLink.EnhetLink'
+      tags:
+        - EnhetLink
   /identifikator:
     get:
       operationId: IdentifikatorRoutes_list
@@ -8661,6 +8948,26 @@ components:
                   description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
                 - $ref: '#/components/schemas/Enhet.Enhet'
           description: The parent unit in the organizational hierarchy.
+        linkedChild:
+          type: array
+          items:
+            anyOf:
+              - type: string
+                format: id
+                description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+              - $ref: '#/components/schemas/EnhetLink.EnhetLink'
+          description: Links to units that belong to this unit outside the hierarchy, such as an IKS it owns.
+          readOnly: true
+        linkedParent:
+          type: array
+          items:
+            anyOf:
+              - type: string
+                format: id
+                description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+              - $ref: '#/components/schemas/EnhetLink.EnhetLink'
+          description: Links to units this unit belongs to outside the hierarchy, such as the owners of an IKS.
+          readOnly: true
       allOf:
         - $ref: '#/components/schemas/Base.Base'
       description: Represents an organizational unit within the public sector, such as a municipality, a government agency, or a department. This is a central model for identifying the public entities that own and manage the information in eInnsyn.
@@ -8808,6 +9115,75 @@ components:
           description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
       allOf:
         - $ref: '#/components/schemas/QueryParameters.ListParameters'
+    EnhetLink.EnhetLink:
+      type: object
+      required:
+        - entity
+      properties:
+        entity:
+          type: string
+          enum:
+            - EnhetLink
+          readOnly: true
+        child:
+          allOf:
+            - anyOf:
+                - type: string
+                  format: id
+                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                - $ref: '#/components/schemas/Enhet.Enhet'
+          description: The unit that belongs to the parent, such as an IKS.
+        parent:
+          allOf:
+            - anyOf:
+                - type: string
+                  format: id
+                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                - $ref: '#/components/schemas/Enhet.Enhet'
+          description: The unit the child belongs to, such as a municipality.
+        childApproved:
+          type: string
+          format: date-time
+          description: When the child approved the link.
+        parentApproved:
+          type: string
+          format: date-time
+          description: When the parent approved the link.
+      allOf:
+        - $ref: '#/components/schemas/Base.Base'
+      description: A link between two units outside the hierarchy. A search on the parent also returns documents from the child, once both sides have approved.
+      x-idPrefix: enhlnk
+    EnhetLink.EnhetLinkUpdate:
+      type: object
+      properties:
+        child:
+          allOf:
+            - anyOf:
+                - type: string
+                  format: id
+                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                - $ref: '#/components/schemas/Enhet.EnhetUpdate'
+          description: The unit that belongs to the parent, such as an IKS.
+        parent:
+          allOf:
+            - anyOf:
+                - type: string
+                  format: id
+                  description: An eInnsynId is a Base32 encoded UUID, with a prefix to indicate the type of resource. All objects in eInnsyn has an eInnsynId.
+                - $ref: '#/components/schemas/Enhet.EnhetUpdate'
+          description: The unit the child belongs to, such as a municipality.
+        childApproved:
+          type: string
+          format: date-time
+          description: When the child approved the link.
+        parentApproved:
+          type: string
+          format: date-time
+          description: When the parent approved the link.
+      allOf:
+        - $ref: '#/components/schemas/Base.BaseUpdate'
+      description: A link between two units outside the hierarchy. A search on the parent also returns documents from the child, once both sides have approved.
+      x-idPrefix: enhlnk
     Exceptions.AuthenticationException:
       type: object
       required:

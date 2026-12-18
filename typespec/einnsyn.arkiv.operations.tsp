@@ -248,12 +248,40 @@ namespace Enhet {
     @get
     listArkiv(...ListByEnhetParameters): Responses.ListResponse<Arkiv.Arkiv>;
 
+    @route("/{id}/linkedChild")
+    @get
+    listLinkedChild(...ListByEnhetParameters): Responses.ListResponse<EnhetLink.EnhetLink>;
+
+    @route("/{id}/linkedChild")
+    @post
+    addLinkedChild(
+      @path id: eInnsynId<Enhet>,
+      @body body: EnhetLink.EnhetLink,
+    ): Responses.AddResponse<EnhetLink.EnhetLink>;
+
+    @route("/{id}/linkedParent")
+    @get
+    listLinkedParent(...ListByEnhetParameters): Responses.ListResponse<EnhetLink.EnhetLink>;
+
+    @route("/{id}/linkedParent")
+    @post
+    addLinkedParent(
+      @path id: eInnsynId<Enhet>,
+      @body body: EnhetLink.EnhetLink,
+    ): Responses.AddResponse<EnhetLink.EnhetLink>;
+
     @route("/{id}/innsynskrav")
     @get
     listInnsynskrav(
       ...ListByEnhetParameters,
     ): Responses.ListResponse<Innsynskrav.Innsynskrav>;
   }
+}
+
+namespace EnhetLink {
+  @route("/enhetLink")
+  @tag("EnhetLink")
+  interface EnhetLinkRoutes extends Routable<EnhetLink> {}
 }
 
 namespace Identifikator {

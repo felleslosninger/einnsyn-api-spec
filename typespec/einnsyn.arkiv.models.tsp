@@ -274,6 +274,34 @@ namespace Enhet {
 
     /** The parent unit in the organizational hierarchy. */
     parent?: ExpandableField<Enhet>;
+
+    /** Links to units that belong to this unit outside the hierarchy, such as an IKS it owns. */
+    @visibility(Lifecycle.Read) linkedChild?: ExpandableField<EnhetLink.EnhetLink>[];
+
+    /** Links to units this unit belongs to outside the hierarchy, such as the owners of an IKS. */
+    @visibility(Lifecycle.Read) linkedParent?: ExpandableField<EnhetLink.EnhetLink>[];
+  }
+}
+
+namespace EnhetLink {
+  /**
+   * A link between two units outside the hierarchy. A search on the parent also returns documents from the child, once both sides have approved.
+   */
+  @extension("x-idPrefix", "enhlnk")
+  model EnhetLink extends Base.Base {
+    @visibility(Lifecycle.Read) entity: "EnhetLink";
+
+    /** The unit that belongs to the parent, such as an IKS. */
+    child?: ExpandableField<Enhet.Enhet>;
+
+    /** The unit the child belongs to, such as a municipality. */
+    parent?: ExpandableField<Enhet.Enhet>;
+
+    /** When the child approved the link. */
+    childApproved?: utcDateTime;
+
+    /** When the parent approved the link. */
+    parentApproved?: utcDateTime;
   }
 }
 
